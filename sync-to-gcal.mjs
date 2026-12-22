@@ -291,7 +291,7 @@ function rruleOf(n) {
 
 // Todoist-like list: completed and recurring reminders get a check mark in front.
 function eventTitle(n) {
-  const title = n.title || '(无标题)';
+  const title = n.title || '(Untitled)';
   return n.completed || rruleOf(n) ? `✓ ${title}` : title;
 }
 
@@ -304,8 +304,8 @@ function toEvent(n) {
   if (Array.isArray(n.checklist) && n.checklist.length) {
     descParts.push(n.checklist.map((c) => `${c.done ? '☑' : '☐'} ${c.text}`).join('\n'));
   }
-  if (n.locationAddress) descParts.push(`地点: ${n.locationAddress}`);
-  if (!hasDate) descParts.push('(原提醒无日期，按创建日期显示)');
+  if (n.locationAddress) descParts.push(`Location: ${n.locationAddress}`);
+  if (!hasDate) descParts.push('(Original reminder had no date; using creation date)');
   if (n.completed) descParts.push('#completed');
   const event = {
     summary: eventTitle(n),
@@ -439,17 +439,17 @@ async function main() {
 function selfTest() {
   const assert = (cond, msg) => { if (!cond) { console.error('FAIL:', msg); process.exit(1); } };
   const base = { notes: '', checklist: [], allDay: false, startMs: Date.UTC(2026, 11, 15, 1, 0, 0), createdAt: Date.UTC(2026, 0, 1), rrule: null, alarmRepeatType: 0 };
-  const done = toEvent({ ...base, id: 't1', title: '已完成', completed: true });
-  assert(done.summary === '✓ 已完成', 'completed title should have check prefix: ' + done.summary);
+  const done = toEvent({ ...base, id: 't1', title: 'Completed', completed: true });
+  assert(done.summary === '✓ Completed', 'completed title should have check prefix: ' + done.summary);
   assert(done.colorId === '8', 'completed event should be gray');
-  const monthly = toEvent({ ...base, id: 't2', title: '每月', completed: false, rrule: 'FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15;WKST=SU' });
-  assert(monthly.summary === '✓ 每月', 'recurring title should have check prefix: ' + monthly.summary);
+  const monthly = toEvent({ ...base, id: 't2', title: 'Monthly', completed: false, rrule: 'FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15;WKST=SU' });
+  assert(monthly.summary === '✓ Monthly', 'recurring title should have check prefix: ' + monthly.summary);
   assert(monthly.recurrence?.[0] === 'RRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15;WKST=SU', 'monthly rrule missing');
-  const weekly = toEvent({ ...base, id: 't3', title: '周会', completed: false, alarmRepeatType: 2 });
-  assert(weekly.summary === '✓ 周会', 'alarm_repeat_type fallback should count as recurring: ' + weekly.summary);
+  const weekly = toEvent({ ...base, id: 't3', title: 'Weekly meeting', completed: false, alarmRepeatType: 2 });
+  assert(weekly.summary === '✓ Weekly meeting', 'alarm_repeat_type fallback should count as recurring: ' + weekly.summary);
   assert(weekly.recurrence?.[0] === 'RRULE:FREQ=WEEKLY;INTERVAL=1', 'weekly fallback rrule missing');
-  const once = toEvent({ ...base, id: 't4', title: '一次性', completed: false });
-  assert(once.summary === '一次性', 'plain active title should be unchanged: ' + once.summary);
+  const once = toEvent({ ...base, id: 't4', title: 'One-time', completed: false });
+  assert(once.summary === 'One-time', 'plain active title should be unchanged: ' + once.summary);
   assert(!once.recurrence, 'plain active event should not recur');
   console.log('self-test OK');
 }

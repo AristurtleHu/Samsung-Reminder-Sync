@@ -425,7 +425,7 @@ export function normalize(record) {
   const rrule = record.rrule || record.date_rrule || null;
   return {
     id: record.record_id,
-    title: record.title || '(无标题)',
+    title: record.title || '(Untitled)',
     notes: contentText(record),
     checklist: checklistItems(record),
     completed,
@@ -452,7 +452,7 @@ export function rruleFromRecord(n) {
 
 // Todoist-like list: completed and recurring reminders get a check mark in front.
 export function todoTitle(n) {
-  const title = n.title || '(无标题)';
+  const title = n.title || '(Untitled)';
   return n.completed || rruleFromRecord(n) ? `✓ ${title}` : title;
 }
 
@@ -476,8 +476,8 @@ export function toIcs(reminders) {
     const descParts = [];
     if (n.notes) descParts.push(n.notes);
     if (n.checklist.length) descParts.push(n.checklist.map((c) => `${c.done ? '☑' : '☐'} ${c.text}`).join('\n'));
-    if (n.locationAddress) descParts.push(`地点: ${n.locationAddress}`);
-    if (!hasDate) descParts.push('(原提醒无日期，按创建日期显示)');
+    if (n.locationAddress) descParts.push(`Location: ${n.locationAddress}`);
+    if (!hasDate) descParts.push('(Original reminder had no date; using creation date)');
     if (n.completed) descParts.push('#completed');
     const desc = descParts.join('\n');
     lines.push('BEGIN:VEVENT');
@@ -496,8 +496,8 @@ export function toIcs(reminders) {
     }
     lines.push(`SUMMARY:${escapeIcs(title)}`);
     if (desc) lines.push(`DESCRIPTION:${escapeIcs(desc)}`);
-    if (n.completed) lines.push('CATEGORIES:已完成');
-    else lines.push('CATEGORIES:未完成');
+    if (n.completed) lines.push('CATEGORIES:Completed');
+    else lines.push('CATEGORIES:Incomplete');
     if (!n.completed) {
       const rr = rruleFromRecord(n);
       if (rr) lines.push(`RRULE:${rr}`);
@@ -553,27 +553,27 @@ export async function main() {
 function selfTest() {
   const assert = (cond, msg) => { if (!cond) { console.error('FAIL:', msg); process.exit(1); } };
   const records = [
-    { record_id: 'a1', title: '示例事项, 记得; 转王五', plainText: '备注\n', text: '<?xml version="1.0"?><content><TextItem>备注</TextItem></content>', item_status: 1, all_day: null, alarm_reminde_time: Date.UTC(2026, 11, 15, 1, 0, 0), rrule: 'FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15;WKST=SU', alarm_repeat_type: 5, time_create: Date.UTC(2026, 0, 1) },
-    { record_id: 'b2', title: '买猫粮', plainText: '', item_status: 2, all_day: 1, start_time: Date.UTC(2026, 10, 20, 0, 0, 0), end_time: Date.UTC(2026, 10, 21, 0, 0, 0), time_create: Date.UTC(2026, 10, 1) },
-    { record_id: 'c3', title: '无日期待办', plainText: '', item_status: 1, time_create: Date.UTC(2026, 5, 1) },
-    { record_id: 'd4', title: '周会', plainText: '', item_status: 1, all_day: null, alarm_reminde_time: Date.UTC(2026, 11, 16, 2, 0, 0), alarm_repeat_type: 2, time_create: Date.UTC(2026, 0, 1) },
-    { record_id: 'e5', title: '已办事项', plainText: '', item_status: 2, all_day: null, alarm_reminde_time: Date.UTC(2026, 11, 17, 2, 0, 0), time_create: Date.UTC(2026, 0, 1) },
+    { record_id: 'a1', title: 'Sample task, remember; forward to Bob', plainText: 'Notes\n', text: '<?xml version="1.0"?><content><TextItem>Notes</TextItem></content>', item_status: 1, all_day: null, alarm_reminde_time: Date.UTC(2026, 11, 15, 1, 0, 0), rrule: 'FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15;WKST=SU', alarm_repeat_type: 5, time_create: Date.UTC(2026, 0, 1) },
+    { record_id: 'b2', title: 'Buy cat food', plainText: '', item_status: 2, all_day: 1, start_time: Date.UTC(2026, 10, 20, 0, 0, 0), end_time: Date.UTC(2026, 10, 21, 0, 0, 0), time_create: Date.UTC(2026, 10, 1) },
+    { record_id: 'c3', title: 'Undated todo', plainText: '', item_status: 1, time_create: Date.UTC(2026, 5, 1) },
+    { record_id: 'd4', title: 'Weekly meeting', plainText: '', item_status: 1, all_day: null, alarm_reminde_time: Date.UTC(2026, 11, 16, 2, 0, 0), alarm_repeat_type: 2, time_create: Date.UTC(2026, 0, 1) },
+    { record_id: 'e5', title: 'Completed task', plainText: '', item_status: 2, all_day: null, alarm_reminde_time: Date.UTC(2026, 11, 17, 2, 0, 0), time_create: Date.UTC(2026, 0, 1) },
   ];
   const normalized = records.map(normalize);
   const ics = toIcs(normalized);
   const events = ics.match(/BEGIN:VEVENT/g) || [];
   assert(events.length === 5, 'expected 5 events, got ' + events.length);
-  assert(ics.includes('SUMMARY:✓ 已办事项'), 'completed title should have check prefix');
-  assert(ics.includes('SUMMARY:✓ 买猫粮'), 'completed all-day title should have check prefix');
-  assert(ics.includes('SUMMARY:✓ 周会'), 'recurring title should have check prefix');
-  assert(ics.includes('SUMMARY:无日期待办'), 'plain active title should stay plain');
+  assert(ics.includes('SUMMARY:✓ Completed task'), 'completed title should have check prefix');
+  assert(ics.includes('SUMMARY:✓ Buy cat food'), 'completed all-day title should have check prefix');
+  assert(ics.includes('SUMMARY:✓ Weekly meeting'), 'recurring title should have check prefix');
+  assert(ics.includes('SUMMARY:Undated todo'), 'plain active title should stay plain');
   assert(ics.includes('RRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15;WKST=SU'), 'monthly rrule missing');
   assert(ics.includes('RRULE:FREQ=WEEKLY;INTERVAL=1'), 'weekly fallback rrule missing');
-  assert(!/SUMMARY:[^\r\n]*周\u0336会/.test(ics), 'active weekly title should not be struck');
+  assert(!/SUMMARY:[^\r\n]*\u0336/.test(ics), 'no title should be struck by default');
   assert(ics.includes('DTSTART;VALUE=DATE:20261120'), 'all-day date missing');
   assert(ics.includes('DTSTART:20261215T010000Z'), 'timed start missing');
   assert(ics.includes('\\,') && ics.includes('\\;'), 'comma/semicolon escaping missing');
-  assert(ics.includes('CATEGORIES:已完成') && ics.includes('CATEGORIES:未完成'), 'categories missing');
+  assert(ics.includes('CATEGORIES:Completed') && ics.includes('CATEGORIES:Incomplete'), 'categories missing');
   for (const line of ics.split('\r\n')) {
     assert(Buffer.byteLength(line, 'utf8') <= 75, 'line exceeds 75 octets: ' + line);
   }
