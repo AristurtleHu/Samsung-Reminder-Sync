@@ -8,12 +8,10 @@ Zero third-party dependencies: only Node.js 22+ and locally installed Samsung In
 
 ## Files
 
-| File | Purpose |
-| --- | --- |
-| `export.mjs` | Uses the Samsung account already signed in to Samsung Internet to fetch all reminders from the Samsung Cloud API; writes `out/reminders.json`, `out/reminders.raw.json`, and `out/samsung-reminders.ics` |
-| `sync-to-gcal.mjs` | Incrementally syncs `reminders.json` to Google Calendar (create / update / delete) |
-| `fake-reminders.json` | 4 fake reminders for testing the sync pipeline without touching real data |
-| `README.md` | This file |
+- `export.mjs` — Uses the Samsung account already signed in to Samsung Internet to fetch all reminders from the Samsung Cloud API; writes `out/reminders.json`, `out/reminders.raw.json`, and `out/samsung-reminders.ics`
+- `sync-to-gcal.mjs` — Incrementally syncs `reminders.json` to Google Calendar (create / update / delete)
+- `fake-reminders.json` — 4 fake reminders for testing the sync pipeline without touching real data
+- `README.md` — This file
 
 Runtime files created in the script directory:
 
@@ -205,12 +203,10 @@ If the Google session expires (API returns 401), run `--login` again (remember t
 
 ### 文件
 
-| 文件 | 作用 |
-|---|---|
-| `export.mjs` | 借 Samsung Internet 里已登录的三星账号，从三星云 API 拉取全部提醒，输出 `out/reminders.json`、`out/reminders.raw.json`、`out/samsung-reminders.ics` |
-| `sync-to-gcal.mjs` | 把 `reminders.json` 增量同步到 Google 日历（新建 / 更新 / 删除） |
-| `fake-reminders.json` | 4 条假数据，用来测试同步链路，不碰真实提醒 |
-| `README.md` | 本文件 |
+- `export.mjs` — 借 Samsung Internet 里已登录的三星账号，从三星云 API 拉取全部提醒，输出 `out/reminders.json`、`out/reminders.raw.json`、`out/samsung-reminders.ics`
+- `sync-to-gcal.mjs` — 把 `reminders.json` 增量同步到 Google 日历（新建 / 更新 / 删除）
+- `fake-reminders.json` — 4 条假数据，用来测试同步链路，不碰真实提醒
+- `README.md` — 本文件
 
 运行时会在脚本目录下生成：
 
