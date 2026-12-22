@@ -289,10 +289,10 @@ function rruleOf(n) {
   return freq ? `FREQ=${freq};INTERVAL=1` : null;
 }
 
-// Todoist-like list: completed and recurring reminders get a check mark in front.
+// Todoist-like list: completed reminders get a check mark in front.
 function eventTitle(n) {
   const title = n.title || '(Untitled)';
-  return n.completed || rruleOf(n) ? `✓ ${title}` : title;
+  return n.completed ? `✓ ${title}` : title;
 }
 
 function toEvent(n) {
@@ -443,10 +443,10 @@ function selfTest() {
   assert(done.summary === '✓ Completed', 'completed title should have check prefix: ' + done.summary);
   assert(done.colorId === '8', 'completed event should be gray');
   const monthly = toEvent({ ...base, id: 't2', title: 'Monthly', completed: false, rrule: 'FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15;WKST=SU' });
-  assert(monthly.summary === '✓ Monthly', 'recurring title should have check prefix: ' + monthly.summary);
+  assert(monthly.summary === 'Monthly', 'active recurring title should stay plain: ' + monthly.summary);
   assert(monthly.recurrence?.[0] === 'RRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15;WKST=SU', 'monthly rrule missing');
   const weekly = toEvent({ ...base, id: 't3', title: 'Weekly meeting', completed: false, alarmRepeatType: 2 });
-  assert(weekly.summary === '✓ Weekly meeting', 'alarm_repeat_type fallback should count as recurring: ' + weekly.summary);
+  assert(weekly.summary === 'Weekly meeting', 'active recurring title should stay plain: ' + weekly.summary);
   assert(weekly.recurrence?.[0] === 'RRULE:FREQ=WEEKLY;INTERVAL=1', 'weekly fallback rrule missing');
   const once = toEvent({ ...base, id: 't4', title: 'One-time', completed: false });
   assert(once.summary === 'One-time', 'plain active title should be unchanged: ' + once.summary);

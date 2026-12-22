@@ -105,7 +105,7 @@ node sync-to-gcal.mjs --self-test
 6. Writes `out/reminders.raw.json`, `out/reminders.json`, `out/samsung-reminders.ics`
 7. Closes the browser
 
-**ICS titles**: completed **or** recurring reminders get a `✓ ` prefix; all-day events use `VALUE=DATE`; timed events use 30-minute UTC blocks; incomplete recurring items include `RRULE`.
+**ICS titles**: completed reminders get a `✓ ` prefix; all-day events use `VALUE=DATE`; timed events use 30-minute UTC blocks; incomplete recurring items include `RRULE`.
 
 ### `sync-to-gcal.mjs` — sync to Google Calendar
 
@@ -121,8 +121,8 @@ node sync-to-gcal.mjs --self-test
 
 **Title rules**:
 
-- Reminders that are **completed** or **recurring**: prefix the title with `✓ ` (e.g. `✓ Buy milk`)
-- Other reminders: title unchanged
+- Reminders that are **completed**: prefix the title with `✓ ` (e.g. `✓ Buy milk`)
+- Other reminders, including incomplete recurring ones: title unchanged
 - Completed reminders are colored graphite grey in Google Calendar (`colorId: 8`)
 - Incomplete recurring reminders carry `RRULE` (supports monthly days, weekdays, etc.)
 - Checklists go into the event description as `☑ done` / `☐ not done`
@@ -298,7 +298,7 @@ node sync-to-gcal.mjs --self-test
 6. 写出 `out/reminders.raw.json`、`out/reminders.json`、`out/samsung-reminders.ics`
 7. 关闭浏览器
 
-**ICS 标题**：已完成**或**有重复周期的加 `✓ ` 前缀；全天事件用 `VALUE=DATE`，定时事件 30 分钟 UTC；未完成的重复项写 `RRULE`。
+**ICS 标题**：已完成的加 `✓ ` 前缀；全天事件用 `VALUE=DATE`，定时事件 30 分钟 UTC；未完成的重复项写 `RRULE`。
 
 #### `sync-to-gcal.mjs` — 同步到 Google 日历
 
@@ -314,8 +314,8 @@ node sync-to-gcal.mjs --self-test
 
 **标题规则**：
 
-- **已完成**或**有重复周期**的提醒：标题前加 `✓ `（例如 `✓ Buy milk`）
-- 其它提醒：标题原样
+- **已完成**的提醒：标题前加 `✓ `（例如 `✓ Buy milk`）
+- 其它提醒（包括未完成的重复提醒）：标题原样
 - 已完成的提醒在 Google 日历里标为石墨灰（`colorId: 8`）
 - 未完成的重复提醒会带 `RRULE`（支持按月某几天、每周几等）
 - 清单（checklist）写在事件描述里：`☑ 已做` / `☐ 未做`

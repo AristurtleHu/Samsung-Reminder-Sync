@@ -450,10 +450,10 @@ export function rruleFromRecord(n) {
   return freq ? `FREQ=${freq};INTERVAL=1` : null;
 }
 
-// Todoist-like list: completed and recurring reminders get a check mark in front.
+// Todoist-like list: completed reminders get a check mark in front.
 export function todoTitle(n) {
   const title = n.title || '(Untitled)';
-  return n.completed || rruleFromRecord(n) ? `✓ ${title}` : title;
+  return n.completed ? `✓ ${title}` : title;
 }
 
 export function toIcs(reminders) {
@@ -565,7 +565,8 @@ function selfTest() {
   assert(events.length === 5, 'expected 5 events, got ' + events.length);
   assert(ics.includes('SUMMARY:✓ Completed task'), 'completed title should have check prefix');
   assert(ics.includes('SUMMARY:✓ Buy cat food'), 'completed all-day title should have check prefix');
-  assert(ics.includes('SUMMARY:✓ Weekly meeting'), 'recurring title should have check prefix');
+  assert(ics.includes('SUMMARY:Weekly meeting'), 'active recurring title should stay plain');
+  assert(!ics.includes('✓ Sample task'), 'active recurring title should not have check prefix');
   assert(ics.includes('SUMMARY:Undated todo'), 'plain active title should stay plain');
   assert(ics.includes('RRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15;WKST=SU'), 'monthly rrule missing');
   assert(ics.includes('RRULE:FREQ=WEEKLY;INTERVAL=1'), 'weekly fallback rrule missing');
