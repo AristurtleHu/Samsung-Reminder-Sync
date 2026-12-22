@@ -1,8 +1,8 @@
 [
   {
     "id": "fake-0001-aaaa-bbbb-cccc-000000000001",
-    "title": "买牛奶",
-    "notes": "全脂的",
+    "title": "Buy milk",
+    "notes": "Whole milk",
     "checklist": [],
     "completed": true,
     "itemStatus": 2,
@@ -19,7 +19,7 @@
   },
   {
     "id": "fake-0001-aaaa-bbbb-cccc-000000000002",
-    "title": "示例房租",
+    "title": "Sample rent",
     "notes": "",
     "checklist": [],
     "completed": false,
@@ -37,11 +37,11 @@
   },
   {
     "id": "fake-0001-aaaa-bbbb-cccc-000000000003",
-    "title": "周会",
-    "notes": "带电脑",
+    "title": "Weekly meeting",
+    "notes": "Bring laptop",
     "checklist": [
-      { "done": true, "text": "准备周报" },
-      { "done": false, "text": "约会议室" }
+      { "done": true, "text": "Prepare weekly report" },
+      { "done": false, "text": "Book meeting room" }
     ],
     "completed": false,
     "itemStatus": 1,
@@ -58,7 +58,7 @@
   },
   {
     "id": "fake-0001-aaaa-bbbb-cccc-000000000004",
-    "title": "无日期待办示例",
+    "title": "Undated todo example",
     "notes": "",
     "checklist": [],
     "completed": true,
