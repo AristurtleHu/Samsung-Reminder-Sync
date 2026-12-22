@@ -3,7 +3,8 @@
 //
 // Auth: uses a dedicated Chrome profile (separate from your everyday Chrome) that
 // is signed in to Google once. Cookies are read over CDP and requests are signed
-// with SAPISIDHASH — no OAuth client / GCP project needed.
+// with SAPISIDHASH; a Google Calendar API key is read from GOOGLE_API_KEY or
+// --api-key (no OAuth client is needed).
 //
 // First time:
 //   node sync-to-gcal.mjs --login      # opens a Chrome window, sign in to Google, auto-closes
@@ -12,6 +13,7 @@
 //   node sync-to-gcal.mjs --data ./fake-reminders.json
 //
 // Options:
+//   --api-key <key>     Google Calendar API key (default: $GOOGLE_API_KEY)
 //   --data <file>       reminders.json from export.mjs (default ./out/reminders.json)
 //   --calendar <name>   Google Calendar name to create/use (default "Todo")
 //   --state <file>      sync state (default ./out/gcal-state.json)
@@ -35,7 +37,6 @@ const args = parseArgs(process.argv.slice(2));
 
 const ENDPOINT = `http://127.0.0.1:${args.port}`;
 const API_BASE = 'https://clients6.google.com/calendar/v3';
-const API_KEY = 'REDACTED_GOOGLE_API_KEY';
 const CHROME_CANDIDATES = [
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
   'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
@@ -46,6 +47,7 @@ const debug = (...a) => { if (args.debug) console.error(...a); };
 
 function parseArgs(argv) {
   const out = {
+    apiKey: process.env.GOOGLE_API_KEY || '',
     data: join(__dirname, 'out', 'reminders.json'),
     calendar: 'Todo',
     state: join(__dirname, 'out', 'gcal-state.json'),
@@ -60,7 +62,8 @@ function parseArgs(argv) {
   };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
-    if (a === '--data') out.data = argv[++i];
+    if (a === '--api-key') out.apiKey = argv[++i];
+    else if (a === '--data') out.data = argv[++i];
     else if (a === '--calendar') out.calendar = argv[++i];
     else if (a === '--state') out.state = argv[++i];
     else if (a === '--profile') out.profile = argv[++i];
@@ -72,7 +75,7 @@ function parseArgs(argv) {
     else if (a === '--self-test') out.selfTest = true;
     else if (a === '--debug') out.debug = true;
     else if (a === '--help' || a === '-h') {
-      console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(0, 26).join('\n'));
+      console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(0, 31).join('\n'));
       process.exit(0);
     }
   }
@@ -244,7 +247,10 @@ function makeAuth(cookies) {
 }
 
 async function gapi(auth, method, path, body) {
-  const url = `${API_BASE}${path}${path.includes('?') ? '&' : '?'}key=${API_KEY}`;
+  if (!args.apiKey) {
+    throw new Error('GOOGLE_API_KEY is not set. Create a Google Calendar API key and export GOOGLE_API_KEY (or pass --api-key <key>).');
+  }
+  const url = `${API_BASE}${path}${path.includes('?') ? '&' : '?'}key=${encodeURIComponent(args.apiKey)}`;
   const res = await fetch(url, {
     method,
     headers: {

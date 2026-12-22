@@ -56,11 +56,25 @@ node -v      # must be v22 or newer
 > If you prefer to launch the browser yourself, start it with a CDP port and reuse it with `--no-launch`:
 > `samsunginternet.exe --remote-debugging-port=9226`
 
-### 3. Install Google Chrome (for the sync script)
+### 3. Get a Google Calendar API key
+
+The sync script calls Google Calendar's internal `clients6.google.com` API with your browser session **plus a Google API key**. Create one in [Google Cloud Console](https://console.cloud.google.com/):
+
+1. Enable **Google Calendar API** for your project
+2. Go to **APIs & Services → Credentials → Create credentials → API key**
+3. Export it before running the scripts (or pass `--api-key <key>` to `sync-to-gcal.mjs`):
+
+   ```bash
+   export GOOGLE_API_KEY="your-key"        # PowerShell: $env:GOOGLE_API_KEY = "your-key"
+   ```
+
+You can restrict the key to the Google Calendar API. No OAuth client or consent screen is needed.
+
+### 4. Install Google Chrome (for the sync script)
 
 Install from <https://www.google.com/chrome/>. The script launches Chrome with a **dedicated profile** (`.gcal-chrome-profile/`) and never touches your everyday Chrome windows.
 
-### 4. Sign in to Google (once)
+### 5. Sign in to Google (once)
 
 ```bash
 node sync-to-gcal.mjs --login
@@ -77,6 +91,9 @@ A dedicated Chrome window opens:
 ## 2. Quick Start
 
 ```bash
+# 0) Provide the Google Calendar API key (once per shell)
+export GOOGLE_API_KEY="your-key"        # PowerShell: $env:GOOGLE_API_KEY = "your-key"
+
 # 1) First time: sign in to Google (dedicated Chrome window, verifies and closes automatically)
 node sync-to-gcal.mjs --login
 
@@ -110,7 +127,7 @@ node sync-to-gcal.mjs --self-test
 ### `sync-to-gcal.mjs` — sync to Google Calendar
 
 1. Reads the reminders JSON from `--data` (default `out/reminders.json`)
-2. Launches headless Chrome with the dedicated profile (CDP 9333), reads Google cookies (`SAPISID`, etc.) over CDP, signs requests with `SAPISIDHASH`, and calls `https://clients6.google.com/calendar/v3`
+2. Launches headless Chrome with the dedicated profile (CDP 9333), reads Google cookies (`SAPISID`, etc.) over CDP, signs requests with `SAPISIDHASH`, and calls `https://clients6.google.com/calendar/v3` with the `GOOGLE_API_KEY` API key
 3. Finds the Google calendar named `Todo`, or creates it if missing
 4. Matches reminders to `gcal-state.json` via `extendedProperties.private.samsungReminderId`:
    - No record → create event
@@ -149,6 +166,7 @@ node sync-to-gcal.mjs --self-test
 
 | Option | Description |
 | --- | --- |
+| `--api-key <key>` | Google Calendar API key (default: `$GOOGLE_API_KEY`) |
 | `--data <file>` | Reminders JSON (default `./out/reminders.json`) |
 | `--calendar <name>` | Target Google calendar name (default `Todo`) |
 | `--state <file>` | Sync state file (default `./out/gcal-state.json`) |
@@ -184,12 +202,15 @@ If the Google session expires (API returns 401), run `--login` again (remember t
 - Google Calendar HTTP 401 — Session expired or "Remember this device" was not ticked; run `--login` again and tick it
 - `Dedicated profile not signed in yet` — `--login` has not been run; sign in first
 - `credential unavailable` — The calendar extension in Samsung Internet is not signed in to the Samsung account; open it and sign in once
+- `GOOGLE_API_KEY is not set` — Create a Google Calendar API key and export `GOOGLE_API_KEY` (or pass `--api-key <key>`)
+- Google Calendar HTTP 403 (API key) — Check the key, and make sure the Google Calendar API is enabled for its project
 
 ---
 
 ## 7. Privacy
 
 - `out/reminders*.json`, `out/samsung-reminders.ics`, and `.gcal-chrome-profile/` contain real reminder data and Google session cookies. They are listed in `.gitignore`; never commit them.
+- Keep `GOOGLE_API_KEY` in your local environment / task configuration; do not commit it to the repository.
 - For testing, use `--data ./fake-reminders.json`.
 
 ---
@@ -249,11 +270,25 @@ node -v      # 需要 v22 或更高
 > 如果不想让脚本自己启动，也可以手动开 CDP 端口 9226 后用 `--no-launch` 复用：
 > `samsunginternet.exe --remote-debugging-port=9226`
 
-#### 3. 安装 Google Chrome（同步脚本用）
+#### 3. 准备 Google Calendar API key
+
+同步脚本调用 Google Calendar 的 `clients6.google.com` 接口时，除了浏览器会话还需要一个 **Google API key**。到 [Google Cloud Console](https://console.cloud.google.com/) 创建：
+
+1. 为项目启用 **Google Calendar API**
+2. **APIs & Services → Credentials → Create credentials → API key**
+3. 运行前设置环境变量（或给 `sync-to-gcal.mjs` 传 `--api-key <key>`）：
+
+   ```bash
+   export GOOGLE_API_KEY="你的key"        # PowerShell: $env:GOOGLE_API_KEY = "你的key"
+   ```
+
+可以把 key 限制为只允许 Google Calendar API。不需要 OAuth client 或同意屏幕。
+
+#### 4. 安装 Google Chrome（同步脚本用）
 
 到 <https://www.google.com/chrome/> 安装。脚本会用**独立 profile**（`.gcal-chrome-profile/`）启动 Chrome，不会动你日常在用的 Chrome 窗口。
 
-#### 4. 登录 Google（只需一次）
+#### 5. 登录 Google（只需一次）
 
 ```bash
 node sync-to-gcal.mjs --login
@@ -270,6 +305,9 @@ node sync-to-gcal.mjs --login
 ### 二、快速开始
 
 ```bash
+# 0) 设置 Google Calendar API key（每个 shell 一次）
+export GOOGLE_API_KEY="你的key"        # PowerShell: $env:GOOGLE_API_KEY = "你的key"
+
 # 1) 首次：登录 Google（打开独立 Chrome 窗口，登录成功后自动验证并关闭）
 node sync-to-gcal.mjs --login
 
@@ -303,7 +341,7 @@ node sync-to-gcal.mjs --self-test
 #### `sync-to-gcal.mjs` — 同步到 Google 日历
 
 1. 读 `--data` 的提醒 JSON（默认 `out/reminders.json`）
-2. 用独立 profile 启动 headless Chrome（CDP 9333），通过 CDP 读 Google cookie（`SAPISID` 等），用 `SAPISIDHASH` 签名调 `https://clients6.google.com/calendar/v3`
+2. 用独立 profile 启动 headless Chrome（CDP 9333），通过 CDP 读 Google cookie（`SAPISID` 等），用 `SAPISIDHASH` 签名并带上 `GOOGLE_API_KEY` 调 `https://clients6.google.com/calendar/v3`
 3. 在 Google 日历里找名为 `Todo` 的日历，没有就创建
 4. 按 `extendedProperties.private.samsungReminderId` 对应到 `gcal-state.json`：
    - 没有记录 → 新建事件
@@ -342,6 +380,7 @@ node sync-to-gcal.mjs --self-test
 
 | 参数 | 说明 |
 |---|---|
+| `--api-key <key>` | Google Calendar API key（默认读取 `$GOOGLE_API_KEY`） |
 | `--data <file>` | 提醒 JSON（默认 `./out/reminders.json`） |
 | `--calendar <name>` | 目标 Google 日历名（默认 `Todo`） |
 | `--state <file>` | 同步状态文件（默认 `./out/gcal-state.json`） |
@@ -377,10 +416,13 @@ cd <脚本目录> && node export.mjs && node sync-to-gcal.mjs
 - Google Calendar HTTP 401 — 会话过期或登录时没勾「记住此设备」，重新 `--login` 并勾上
 - `Dedicated profile not signed in yet` — 还没 `--login`，先登录
 - `credential unavailable` — Samsung Internet 里日历扩展没登录三星账号，打开它登录一次
+- `GOOGLE_API_KEY is not set` — 创建 Google Calendar API key 并设置 `GOOGLE_API_KEY`（或传 `--api-key <key>`）
+- Google Calendar HTTP 403（API key） — 检查 key 是否有效，以及对应项目是否启用了 Google Calendar API
 
 ---
 
 ### 七、隐私说明
 
 - `out/reminders*.json`、`out/samsung-reminders.ics` 和 `.gcal-chrome-profile/` 含真实提醒内容 / Google 会话 cookie，已列入 `.gitignore`，不要提交
+- `GOOGLE_API_KEY` 只放在本机环境变量 / 定时任务环境里，不要提交到仓库
 - 测试请用 `--data ./fake-reminders.json`
