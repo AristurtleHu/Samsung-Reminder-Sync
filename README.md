@@ -178,14 +178,12 @@ If the Google session expires (API returns 401), run `--login` again (remember t
 
 ## 6. Troubleshooting
 
-| Symptom | Fix |
-| --- | --- |
-| `SAMSUNG_ACCOUNT_NOT_SIGNED_IN` | Open Samsung Internet, sign in to your Samsung account, and retry |
-| `SAMSUNG_BROWSER_BUSY` | Fully close Samsung Internet and retry |
-| `SAPISID cookie not found` | Run `node sync-to-gcal.mjs --login` |
-| Google Calendar HTTP 401 | Session expired or "Remember this device" was not ticked; run `--login` again and tick it |
-| `Dedicated profile not signed in yet` | `--login` has not been run; sign in first |
-| `credential unavailable` | The calendar extension in Samsung Internet is not signed in to the Samsung account; open it and sign in once |
+- `SAMSUNG_ACCOUNT_NOT_SIGNED_IN` — Open Samsung Internet, sign in to your Samsung account, and retry
+- `SAMSUNG_BROWSER_BUSY` — Fully close Samsung Internet and retry
+- `SAPISID cookie not found` — Run `node sync-to-gcal.mjs --login`
+- Google Calendar HTTP 401 — Session expired or "Remember this device" was not ticked; run `--login` again and tick it
+- `Dedicated profile not signed in yet` — `--login` has not been run; sign in first
+- `credential unavailable` — The calendar extension in Samsung Internet is not signed in to the Samsung account; open it and sign in once
 
 ---
 
@@ -373,14 +371,12 @@ cd <脚本目录> && node export.mjs && node sync-to-gcal.mjs
 
 ### 六、排障
 
-| 现象 | 处理 |
-|---|---|
-| `SAMSUNG_ACCOUNT_NOT_SIGNED_IN` | 打开 Samsung Internet 登录三星账号后重试 |
-| `SAMSUNG_BROWSER_BUSY` | 完全关掉 Samsung Internet 再重试 |
-| `SAPISID cookie not found` | 跑一次 `node sync-to-gcal.mjs --login` |
-| Google Calendar HTTP 401 | 会话过期或登录时没勾「记住此设备」，重新 `--login` 并勾上 |
-| `Dedicated profile not signed in yet` | 还没 `--login`，先登录 |
-| `credential unavailable` | Samsung Internet 里日历扩展没登录三星账号，打开它登录一次 |
+- `SAMSUNG_ACCOUNT_NOT_SIGNED_IN` — 打开 Samsung Internet 登录三星账号后重试
+- `SAMSUNG_BROWSER_BUSY` — 完全关掉 Samsung Internet 再重试
+- `SAPISID cookie not found` — 跑一次 `node sync-to-gcal.mjs --login`
+- Google Calendar HTTP 401 — 会话过期或登录时没勾「记住此设备」，重新 `--login` 并勾上
+- `Dedicated profile not signed in yet` — 还没 `--login`，先登录
+- `credential unavailable` — Samsung Internet 里日历扩展没登录三星账号，打开它登录一次
 
 ---
 
