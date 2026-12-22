@@ -1,0 +1,4 @@
+out/
+.gcal-chrome-profile/
+*.ics
+*.log
